@@ -1,0 +1,42 @@
+# =====================================================
+# PAYMENT SERVICE - CONFIGURATION TEMPLATE
+# =====================================================
+# INSTRUCTIONS:
+# 1. Copier ce fichier et le renommer en "application.properties"
+# 2. Modifier les valeurs selon votre configuration locale
+# 3. NE PAS pusher application.properties (déjà dans .gitignore)
+# =====================================================
+
+spring.application.name=payment-service
+server.port=8084
+spring.config.import=configserver:http://localhost:8888
+spring.cloud.config.label=main
+
+# =====================================================
+# PostgreSQL Configuration - À ADAPTER
+# =====================================================
+# OPTION 1: PostgreSQL local (exemple Hanae)
+spring.datasource.url=jdbc:postgresql://localhost:5432/payment_db
+spring.datasource.username=postgres
+spring.datasource.password=VOTRE_MOT_DE_PASSE
+
+# OPTION 2: PostgreSQL Docker (exemple)
+# spring.datasource.url=jdbc:postgresql://localhost:5435/payment_db
+# spring.datasource.username=ticketflow
+# spring.datasource.password=ticketflow123
+
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# JPA/Hibernate
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.open-in-view=false
+
+# Eureka Client
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka
+eureka.instance.prefer-ip-address=true
+
+# Stripe Configuration (clés de test - optionnel pour l'instant)
+stripe.api.key=sk_test_VOTRE_CLE_TEST
+stripe.webhook.secret=whsec_VOTRE_SECRET_TEST

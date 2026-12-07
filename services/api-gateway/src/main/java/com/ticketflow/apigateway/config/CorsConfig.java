@@ -16,10 +16,11 @@ public class CorsConfig {
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         
-        // Autoriser les origines du frontend
+        // Autoriser les origines du frontend (combiné des deux versions)
         corsConfiguration.setAllowedOrigins(Arrays.asList(
             "http://localhost:4200",
-            "http://127.0.0.1:4200"
+            "http://127.0.0.1:4200",
+            "http://localhost:65391"
         ));
         
         // Autoriser toutes les méthodes HTTP

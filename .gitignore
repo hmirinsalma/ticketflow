@@ -14,3 +14,7 @@ out/
 # Logs & env
 *.log
 .env
+
+# Configuration locale - NE PAS PUSHER
+**/application.properties
+test-data*.sql
