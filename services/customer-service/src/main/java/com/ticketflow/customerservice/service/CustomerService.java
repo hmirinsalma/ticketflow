@@ -25,7 +25,8 @@ public class CustomerService {
             throw new DuplicateEmailException(email);
         }
         return repo.save(new Customer(
-                request.firstName(), request.lastName(), email, request.phone()));
+                request.firstName(), request.lastName(), email, request.phone(), 
+                "defaultPassword", Customer.Role.CLIENT));
     }
 
     @Transactional(readOnly = true)

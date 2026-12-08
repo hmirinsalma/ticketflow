@@ -1,11 +1,6 @@
 package com.ticketflow.customerservice.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
@@ -27,6 +22,13 @@ public class Customer {
 
     private String phone;
 
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.CLIENT;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -34,11 +36,13 @@ public class Customer {
         // required by JPA
     }
 
-    public Customer(String firstName, String lastName, String email, String phone) {
+    public Customer(String firstName, String lastName, String email, String phone, String password, Role role) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        this.password = password;
+        this.role = role != null ? role : Role.CLIENT;
     }
 
     public void update(String firstName, String lastName, String email, String phone) {
@@ -53,5 +57,14 @@ public class Customer {
     public String getLastName() { return lastName; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
+    public String getPassword() { return password; }
+    public Role getRole() { return role; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public void setPassword(String password) { this.password = password; }
+    public void setRole(Role role) { this.role = role; }
+
+    public enum Role {
+        CLIENT, ADMIN
+    }
 }
