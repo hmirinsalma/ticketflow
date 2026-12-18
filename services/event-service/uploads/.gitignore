@@ -1,0 +1,5 @@
+# Ignore tous les fichiers uploadés
+*
+# Mais garder le dossier et .gitkeep
+!.gitignore
+!*/.gitkeep

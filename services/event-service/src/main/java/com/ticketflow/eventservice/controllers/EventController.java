@@ -20,12 +20,12 @@ public class EventController {
 
     @GetMapping
     public List<Event> list() {
-        return repository.findByPublishedTrue();
+        return repository.findByPublishedTrueOrderByIdDesc();
     }
 
     @GetMapping("/all")
     public List<Event> listAll() {
-        return repository.findAll();
+        return repository.findAllByOrderByIdDesc();
     }
 
     @GetMapping("/{id}")

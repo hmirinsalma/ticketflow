@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
-    List<Event> findByPublishedTrue();
+    List<Event> findByPublishedTrueOrderByIdDesc();
+    List<Event> findAllByOrderByIdDesc();
     Optional<Event> findByIdAndPublishedTrue(Long id);
 }
