@@ -19,6 +19,8 @@ public class Event {
     private int capacity;
     private int availableSeats;
     private boolean published;
+    private String imageUrl;
+    private String description;
 
     public Event() {}
 
@@ -32,6 +34,8 @@ public class Event {
         this.capacity = capacity;
         this.availableSeats = capacity;
         this.published = published;
+        this.imageUrl = null;
+        this.description = null;
     }
 
     public Long getId() { return id; }
@@ -43,4 +47,17 @@ public class Event {
     public int getCapacity() { return capacity; }
     public int getAvailableSeats() { return availableSeats; }
     public boolean isPublished() { return published; }
+    public String getImageUrl() { return imageUrl; }
+    public String getDescription() { return description; }
+
+    public void setTitle(String title) { this.title = title; }
+    public void setCity(String city) { this.city = city; }
+    public void setCategory(String category) { this.category = category; }
+    public void setStartAt(LocalDateTime startAt) { this.startAt = startAt; }
+    public void setPrice(BigDecimal price) { this.price = price; }
+    public void setCapacity(int capacity) { this.capacity = capacity; }
+    public void setAvailableSeats(int availableSeats) { this.availableSeats = availableSeats; }
+    public void setPublished(boolean published) { this.published = published; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public void setDescription(String description) { this.description = description; }
 }
