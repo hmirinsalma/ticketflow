@@ -25,6 +25,12 @@ public class PaymentController {
         Payment payment = paymentService.createPayment(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(new PaymentResponse(payment));
     }
+    
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<PaymentResponse> completePayment(@PathVariable Long id) {
+        Payment payment = paymentService.completePayment(id);
+        return ResponseEntity.ok(new PaymentResponse(payment));
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getPaymentById(@PathVariable Long id) {

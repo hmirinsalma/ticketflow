@@ -7,6 +7,8 @@ import java.util.List;
 public interface PaymentService {
 
     Payment createPayment(PaymentRequest request);
+    
+    Payment completePayment(Long paymentId);
 
     Payment getPaymentById(Long id);
 

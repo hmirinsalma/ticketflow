@@ -1,6 +1,7 @@
 package com.ticketflow.paymentservice.services;
 
 import com.ticketflow.paymentservice.clients.StripeClient;
+import com.ticketflow.paymentservice.clients.BookingClient;
 import com.ticketflow.paymentservice.dto.PaymentRequest;
 import com.ticketflow.paymentservice.entities.Payment;
 import com.ticketflow.paymentservice.entities.PaymentStatus;
@@ -28,6 +29,9 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Autowired
     private StripeClient stripeClient;
+    
+    @Autowired
+    private BookingClient bookingClient;
 
     @Override
     @Transactional
@@ -51,6 +55,35 @@ public class PaymentServiceImpl implements PaymentService {
         createTransaction(payment.getId(), "CREATED", "Payment created");
 
         logger.info("Payment created with ID: {}", payment.getId());
+        return payment;
+    }
+    
+    @Override
+    @Transactional
+    public Payment completePayment(Long paymentId) {
+        logger.info("Completing payment: {}", paymentId);
+        
+        Payment payment = getPaymentById(paymentId);
+        
+        if (payment.getStatus() != PaymentStatus.PENDING) {
+            throw new RuntimeException("Payment is not in PENDING status");
+        }
+        
+        // Marquer le paiement comme complété
+        payment.setStatus(PaymentStatus.COMPLETED);
+        payment = paymentRepository.save(payment);
+        createTransaction(payment.getId(), "COMPLETED", "Payment completed successfully");
+        
+        // Confirmer la réservation dans Booking Service
+        try {
+            bookingClient.confirmBooking(payment.getBookingId());
+            logger.info("Booking {} confirmed after payment", payment.getBookingId());
+        } catch (Exception e) {
+            logger.error("Failed to confirm booking {}: {}", payment.getBookingId(), e.getMessage());
+            // Note: Le paiement reste COMPLETED même si la confirmation échoue
+            // Un processus de réconciliation peut gérer ces cas
+        }
+        
         return payment;
     }
 
