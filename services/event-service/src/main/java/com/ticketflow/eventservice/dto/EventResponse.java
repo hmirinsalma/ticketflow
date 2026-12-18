@@ -15,9 +15,7 @@ public record EventResponse(
     int availableSeats,
     boolean published,
     String description,
-    String imageUrl,
-    LocalDateTime createdAt,
-    LocalDateTime updatedAt
+    String imageUrl
 ) {
     public static EventResponse from(Event event) {
         return new EventResponse(
@@ -31,9 +29,7 @@ public record EventResponse(
             event.getAvailableSeats(),
             event.isPublished(),
             event.getDescription(),
-            event.getImageUrl(),
-            event.getCreatedAt(),
-            event.getUpdatedAt()
+            event.getImageUrl()
         );
     }
 }
