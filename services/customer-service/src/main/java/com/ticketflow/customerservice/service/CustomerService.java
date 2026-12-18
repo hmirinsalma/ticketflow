@@ -24,10 +24,9 @@ public class CustomerService {
         if (repo.existsByEmail(email)) {
             throw new DuplicateEmailException(email);
         }
-        // Créer avec un mot de passe par défaut (devrait utiliser AuthService pour créer des comptes)
         return repo.save(new Customer(
                 request.firstName(), request.lastName(), email, request.phone(), 
-                "CHANGE_ME", "CLIENT"));
+                "defaultPassword", Customer.Role.CLIENT));
     }
 
     @Transactional(readOnly = true)

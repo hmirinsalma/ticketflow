@@ -1,21 +1,21 @@
 package com.ticketflow.customerservice.controllers;
 
 import com.ticketflow.customerservice.dto.AuthResponse;
-import com.ticketflow.customerservice.dto.ErrorResponse;
 import com.ticketflow.customerservice.dto.LoginRequest;
 import com.ticketflow.customerservice.dto.RegisterRequest;
-import com.ticketflow.customerservice.exceptions.AccountNotFoundException;
-import com.ticketflow.customerservice.exceptions.DuplicateEmailException;
-import com.ticketflow.customerservice.exceptions.InvalidCredentialsException;
-import com.ticketflow.customerservice.service.AuthService;
+import com.ticketflow.customerservice.entities.Customer;
+import com.ticketflow.customerservice.services.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
@@ -24,55 +24,75 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /**
+     * Enregistrer un nouveau client
+     */
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> requestMap) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         try {
-            RegisterRequest request = new RegisterRequest(
-                requestMap.get("firstName"),
-                requestMap.get("lastName"),
-                requestMap.get("email"),
-                requestMap.get("phone"),
-                requestMap.get("password")
-            );
-            
             AuthResponse response = authService.register(request);
-            return ResponseEntity.ok(response);
-        } catch (DuplicateEmailException e) {
-            return ResponseEntity.status(400).body(new ErrorResponse("DUPLICATE_EMAIL", e.getMessage()));
-        } catch (Exception e) {
-            System.err.println("❌ Erreur inscription: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(new ErrorResponse("SERVER_ERROR", "Erreur serveur. Veuillez réessayer."));
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
     }
 
+    /**
+     * Connexion d'un client
+     */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         try {
             AuthResponse response = authService.login(request);
             return ResponseEntity.ok(response);
-        } catch (AccountNotFoundException e) {
-            // Retourner 200 avec success: false au lieu de 404
-            return ResponseEntity.ok(Map.of(
-                "success", false,
-                "code", "ACCOUNT_NOT_FOUND",
-                "message", e.getMessage()
-            ));
-        } catch (InvalidCredentialsException e) {
-            // Retourner 200 avec success: false au lieu de 401
-            return ResponseEntity.ok(Map.of(
-                "success", false,
-                "code", "INVALID_CREDENTIALS",
-                "message", e.getMessage()
-            ));
-        } catch (Exception e) {
-            System.err.println("❌ Erreur login: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.ok(Map.of(
-                "success", false,
-                "code", "SERVER_ERROR",
-                "message", "Erreur serveur. Veuillez réessayer."
-            ));
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
         }
+    }
+
+    /**
+     * Récupérer le profil du client connecté
+     */
+    @GetMapping("/profile/{id}")
+    public ResponseEntity<?> getProfile(@PathVariable Long id) {
+        try {
+            Customer customer = authService.getProfile(id);
+            Map<String, Object> profile = new HashMap<>();
+            profile.put("id", customer.getId());
+            profile.put("firstName", customer.getFirstName());
+            profile.put("lastName", customer.getLastName());
+            profile.put("email", customer.getEmail());
+            profile.put("phone", customer.getPhone());
+            profile.put("role", customer.getRole().name());
+            profile.put("createdAt", customer.getCreatedAt());
+            return ResponseEntity.ok(profile);
+        } catch (RuntimeException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        }
+    }
+
+    /**
+     * Vérifier la validité d'un token
+     */
+    @PostMapping("/validate")
+    public ResponseEntity<?> validateToken(@RequestBody Map<String, String> request) {
+        String token = request.get("token");
+        boolean isValid = authService.validateToken(token);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("valid", isValid);
+        
+        if (isValid) {
+            Long userId = authService.extractUserId(token);
+            response.put("userId", userId);
+        }
+        
+        return ResponseEntity.ok(response);
     }
 }
