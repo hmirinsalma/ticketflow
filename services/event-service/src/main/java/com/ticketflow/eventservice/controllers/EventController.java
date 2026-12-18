@@ -4,6 +4,7 @@ import com.ticketflow.eventservice.entities.Event;
 import com.ticketflow.eventservice.repos.EventRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
