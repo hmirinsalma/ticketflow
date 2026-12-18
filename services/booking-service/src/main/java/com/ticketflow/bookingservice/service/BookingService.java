@@ -23,6 +23,15 @@ public class BookingService {
     public Booking create(BookingRequest request) {
         EventResponse event = eventClient.getById(request.eventId());
 
+        // Vérifier qu'il y a assez de places
+        if (event == null) {
+            throw new RuntimeException("Event not found");
+        }
+        
+        if (event.availableSeats() < request.quantity()) {
+            throw new RuntimeException("Not enough seats available. Only " + event.availableSeats() + " seats left.");
+        }
+
         Booking booking = new Booking(
             request.customerId(),
             request.eventId(),
@@ -30,13 +39,24 @@ public class BookingService {
         );
 
         // Calculer le prix total
-        if (event != null && event.price() != null) {
+        if (event.price() != null) {
             booking.setTotalPrice(event.price().multiply(
                 java.math.BigDecimal.valueOf(request.quantity())
             ));
         }
 
         return repository.save(booking);
+    }
+    
+    public Booking confirmBooking(Booking booking) {
+        // Appeler Event Service pour décrémenter les places
+        try {
+            eventClient.decrementSeats(booking.getEventId(), booking.getQuantity());
+            booking.confirm();
+            return repository.save(booking);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to confirm booking: " + e.getMessage(), e);
+        }
     }
 
     // Méthode fallback appelée quand le circuit est OPEN

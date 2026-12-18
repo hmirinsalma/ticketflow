@@ -15,8 +15,17 @@ public class Booking {
     private Long eventId;
     private int quantity;
     private BigDecimal totalPrice;
-    private String status;
+    
+    @Enumerated(EnumType.STRING)
+    private BookingStatus status;
+    
     private Instant createdAt;
+
+    public enum BookingStatus {
+        PENDING_PAYMENT,  // En attente de paiement
+        CONFIRMED,        // Confirmé (payé)
+        CANCELLED         // Annulé
+    }
 
     public Booking() {}
 
@@ -24,7 +33,7 @@ public class Booking {
         this.customerId = customerId;
         this.eventId = eventId;
         this.quantity = quantity;
-        this.status = "PENDING_PAYMENT";
+        this.status = BookingStatus.PENDING_PAYMENT;
         this.createdAt = Instant.now();
     }
 
@@ -33,7 +42,11 @@ public class Booking {
     public Long getEventId() { return eventId; }
     public int getQuantity() { return quantity; }
     public BigDecimal getTotalPrice() { return totalPrice; }
-    public String getStatus() { return status; }
+    public BookingStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+    
     public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
+    public void setStatus(BookingStatus status) { this.status = status; }
+    public void confirm() { this.status = BookingStatus.CONFIRMED; }
+    public void cancel() { this.status = BookingStatus.CANCELLED; }
 }

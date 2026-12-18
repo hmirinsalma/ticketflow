@@ -54,6 +54,21 @@ public class EventController {
         existing.setImageUrl(event.getImageUrl());
         return repository.save(existing);
     }
+    
+    @PutMapping("/{id}/decrement-seats")
+    public ResponseEntity<Void> decrementSeats(@PathVariable Long id, @RequestParam("quantity") int quantity) {
+        Event event = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
+        
+        if (event.getAvailableSeats() < quantity) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough seats available");
+        }
+        
+        event.setAvailableSeats(event.getAvailableSeats() - quantity);
+        repository.save(event);
+        
+        return ResponseEntity.ok().build();
+    }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {

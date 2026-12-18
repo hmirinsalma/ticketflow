@@ -30,6 +30,20 @@ public class BookingController {
         Booking saved = service.create(request);
         return ResponseEntity.created(URI.create("/api/v1/bookings/" + saved.getId())).body(saved);
     }
+    
+    @PutMapping("/{id}/confirm")
+    public ResponseEntity<Booking> confirm(@PathVariable Long id) {
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+        
+        if (booking.getStatus() != Booking.BookingStatus.PENDING_PAYMENT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Booking already confirmed or cancelled");
+        }
+        
+        // Confirmer la réservation et décrémenter les places
+        Booking confirmed = service.confirmBooking(booking);
+        return ResponseEntity.ok(confirmed);
+    }
 
     @GetMapping
     public List<Booking> list() {
