@@ -24,12 +24,18 @@ import java.util.UUID;
 @RequestMapping("/api/v1/images")
 public class ImageController {
 
-    private final Path uploadDir = Paths.get("uploads/events");
+    private final Path uploadDir;
 
     public ImageController() {
+        // Utiliser un chemin absolu dans le répertoire du service
+        String projectRoot = System.getProperty("user.dir");
+        this.uploadDir = Paths.get(projectRoot, "uploads", "events");
+        
         try {
             Files.createDirectories(uploadDir);
+            System.out.println("📁 Upload directory created: " + uploadDir.toAbsolutePath());
         } catch (IOException e) {
+            System.err.println("❌ Could not create upload directory: " + e.getMessage());
             throw new RuntimeException("Could not create upload directory", e);
         }
     }
