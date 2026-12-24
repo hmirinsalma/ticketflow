@@ -32,8 +32,8 @@ public class SecurityConfig {
             // Désactiver CSRF (API REST stateless)
             .csrf(AbstractHttpConfigurer::disable)
             
-            // Configuration CORS
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            // CORS géré par le Gateway - pas besoin ici
+            .cors(AbstractHttpConfigurer::disable)
             
             // Pas de sessions (JWT)
             .sessionManagement(session -> 
@@ -53,37 +53,6 @@ public class SecurityConfig {
             );
 
         return http.build();
-    }
-
-    /**
-     * Configuration CORS pour autoriser le frontend Angular
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        
-        // Origines autorisées (frontend local + production)
-        configuration.setAllowedOrigins(List.of(
-            "http://localhost:4200",        // Dev Angular
-            "http://localhost:8080",        // Gateway local
-            "https://ticketflow.example.com" // Production (à adapter)
-        ));
-        
-        // Méthodes HTTP autorisées
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        
-        // Headers autorisés
-        configuration.setAllowedHeaders(List.of("*"));
-        
-        // Autoriser credentials (cookies, authorization headers)
-        configuration.setAllowCredentials(true);
-        
-        // Durée de cache de la config CORS (1 heure)
-        configuration.setMaxAge(3600L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
     }
 
     /**
