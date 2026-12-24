@@ -11,8 +11,18 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                // Event Service
-                .route("event-service", r -> r
+                // Event Service - Image Upload (route spécifique)
+                .route("event-service-upload", r -> r
+                        .path("/api/v1/images/upload")
+                        .uri("http://localhost:8082"))
+                
+                // Event Service - Images GET
+                .route("event-service-images", r -> r
+                        .path("/api/v1/images/**", "/api/images/**")
+                        .uri("http://localhost:8082"))
+                
+                // Event Service - Events
+                .route("event-service-events", r -> r
                         .path("/api/v1/events/**", "/api/events/**")
                         .uri("http://localhost:8082"))
                 
