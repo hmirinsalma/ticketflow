@@ -2,10 +2,12 @@ package com.ticketflow.notificationservice.events;
 
 import com.ticketflow.notificationservice.entities.NotificationChannel;
 import com.ticketflow.notificationservice.services.NotificationService;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
+@ConditionalOnProperty(name = "ticketflow.kafka.enabled", havingValue = "true")
 public class NotificationEventListener {
 
     private final NotificationService notificationService;

@@ -1,0 +1,13 @@
+server:
+  port: 8085
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5436/ticket_db}
+    username: ${SPRING_DATASOURCE_USERNAME:ticketflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:ticketflow123}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false

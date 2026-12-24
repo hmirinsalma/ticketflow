@@ -65,6 +65,8 @@ public class Customer {
     public void setRole(Role role) { this.role = role; }
 
     public enum Role {
-        CLIENT, ADMIN
+        CLIENT,      // Utilisateur client standard
+        ADMIN,       // Administrateur plateforme
+        ORGANIZER    // Organisateur d'événements
     }
 }

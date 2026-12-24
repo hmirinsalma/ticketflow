@@ -1,10 +1,12 @@
 package com.ticketflow.bookingservice.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record BookingRequest(
         @NotNull Long customerId,
         @NotNull Long eventId,
-        @Min(1) int quantity) {
+        @Min(1) @Max(10) int quantity,
+        String idempotencyKey) {
 }

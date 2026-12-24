@@ -6,6 +6,8 @@ import com.ticketflow.customerservice.exceptions.CustomerNotFoundException;
 import com.ticketflow.customerservice.exceptions.DuplicateEmailException;
 import com.ticketflow.customerservice.repos.CustomerRepo;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerService {
 
     private final CustomerRepo repo;
+    private final PasswordEncoder passwordEncoder;
 
-    public CustomerService(CustomerRepo repo) {
+    public CustomerService(CustomerRepo repo, PasswordEncoder passwordEncoder) {
         this.repo = repo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Customer create(CustomerRequest request) {
@@ -24,9 +28,10 @@ public class CustomerService {
         if (repo.existsByEmail(email)) {
             throw new DuplicateEmailException(email);
         }
+        String encoded = passwordEncoder.encode(UUID.randomUUID().toString());
         return repo.save(new Customer(
-                request.firstName(), request.lastName(), email, request.phone(), 
-                "defaultPassword", Customer.Role.CLIENT));
+                request.firstName(), request.lastName(), email, request.phone(),
+                encoded, Customer.Role.CLIENT));
     }
 
     @Transactional(readOnly = true)

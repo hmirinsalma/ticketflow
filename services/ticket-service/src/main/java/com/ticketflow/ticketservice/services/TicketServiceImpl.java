@@ -7,34 +7,49 @@ import com.ticketflow.ticketservice.entities.Ticket;
 import com.ticketflow.ticketservice.entities.TicketStatus;
 import com.ticketflow.ticketservice.exceptions.TicketNotFoundException;
 import com.ticketflow.ticketservice.repositories.TicketRepository;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional
 public class TicketServiceImpl implements TicketService {
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     private final TicketRepository ticketRepository;
     private final BookingClient bookingClient;
+    private final String publicBaseUrl;
 
-    public TicketServiceImpl(TicketRepository ticketRepository, BookingClient bookingClient) {
+    public TicketServiceImpl(
+            TicketRepository ticketRepository,
+            BookingClient bookingClient,
+            @Value("${app.public-base-url:http://localhost:8080}") String publicBaseUrl) {
         this.ticketRepository = ticketRepository;
         this.bookingClient = bookingClient;
+        this.publicBaseUrl = publicBaseUrl.endsWith("/")
+                ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1)
+                : publicBaseUrl;
     }
 
     @Override
     public Ticket generateTicket(TicketRequest request) {
-        // Vérifier que le booking existe
         BookingResponse booking = bookingClient.getBookingById(request.getBookingId());
+        if (booking == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found");
+        }
+        if (!"CONFIRMED".equalsIgnoreCase(booking.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Cannot issue ticket for booking in status: " + booking.getStatus());
+        }
 
-        // Générer un code unique
         String ticketCode = generateUniqueTicketCode();
-
-        // Créer le ticket
         Ticket ticket = new Ticket(
                 request.getBookingId(),
                 request.getEventId(),
@@ -42,7 +57,7 @@ public class TicketServiceImpl implements TicketService {
                 ticketCode
         );
         ticket.setSeatNumber(request.getSeatNumber());
-        ticket.setQrCodeUrl("https://qr.ticketflow.com/" + ticketCode);
+        ticket.setQrCodeUrl(publicBaseUrl + "/api/v1/tickets/download/" + ticketCode);
 
         return ticketRepository.save(ticket);
     }
@@ -72,25 +87,21 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public Ticket scanTicket(String ticketCode) {
         Ticket ticket = getTicketByCode(ticketCode);
-
         if (ticket.getStatus() != TicketStatus.ACTIVE) {
-            throw new IllegalStateException("Ticket is not active. Current status: " + ticket.getStatus());
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ticket is not active. Current status: " + ticket.getStatus());
         }
-
         ticket.setStatus(TicketStatus.USED);
         ticket.setScannedAt(LocalDateTime.now());
-
         return ticketRepository.save(ticket);
     }
 
     @Override
     public Ticket cancelTicket(Long id) {
         Ticket ticket = getTicketById(id);
-
         if (ticket.getStatus() == TicketStatus.USED) {
-            throw new IllegalStateException("Cannot cancel a used ticket");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot cancel a used ticket");
         }
-
         ticket.setStatus(TicketStatus.CANCELLED);
         return ticketRepository.save(ticket);
     }
@@ -103,7 +114,9 @@ public class TicketServiceImpl implements TicketService {
     private String generateUniqueTicketCode() {
         String code;
         do {
-            code = "TKT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            byte[] randomBytes = new byte[9];
+            SECURE_RANDOM.nextBytes(randomBytes);
+            code = "TKT-" + Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes).toUpperCase();
         } while (ticketRepository.existsByTicketCode(code));
         return code;
     }

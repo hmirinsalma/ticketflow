@@ -1,8 +1,11 @@
 package com.ticketflow.ticketservice.entities;
 
+/**
+ * États possibles d'un billet
+ */
 public enum TicketStatus {
-    ACTIVE,      // Ticket valide, non utilisé
-    USED,        // Ticket scanné et utilisé
-    CANCELLED,   // Ticket annulé (remboursement ou autre)
-    EXPIRED      // Ticket expiré (événement passé)
+    ACTIVE,      // Billet valide et non utilisé
+    USED,        // Billet scanné et utilisé à l'entrée
+    CANCELLED,   // Billet annulé (remboursement)
+    EXPIRED      // Billet expiré (événement passé)
 }

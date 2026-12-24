@@ -4,9 +4,12 @@ import com.ticketflow.customerservice.dto.AuthResponse;
 import com.ticketflow.customerservice.dto.LoginRequest;
 import com.ticketflow.customerservice.dto.RegisterRequest;
 import com.ticketflow.customerservice.entities.Customer;
+import com.ticketflow.customerservice.exceptions.AccountNotFoundException;
+import com.ticketflow.customerservice.exceptions.DuplicateEmailException;
+import com.ticketflow.customerservice.exceptions.InvalidCredentialsException;
 import com.ticketflow.customerservice.repos.CustomerRepo;
 import com.ticketflow.customerservice.security.JwtService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,39 +19,32 @@ public class AuthService {
 
     private final CustomerRepo customerRepository;
     private final JwtService jwtService;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(CustomerRepo customerRepository, JwtService jwtService) {
+    public AuthService(CustomerRepo customerRepository, JwtService jwtService, PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.jwtService = jwtService;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
-    /**
-     * Enregistrer un nouveau client
-     */
     public AuthResponse register(RegisterRequest request) {
-        // Vérifier si l'email existe déjà
-        if (customerRepository.findByEmail(request.email()).isPresent()) {
-            throw new RuntimeException("Email already exists");
+        String email = normalize(request.email());
+        if (customerRepository.findByEmail(email).isPresent()) {
+            throw new DuplicateEmailException("Un compte existe déjà avec cet email");
         }
 
-        // Hasher le mot de passe
         String hashedPassword = passwordEncoder.encode(request.password());
-
-        // Créer le client
         Customer customer = new Customer(
-            request.firstName(),
-            request.lastName(),
-            request.email(),
-            request.phone(),
+            request.firstName().trim(),
+            request.lastName().trim(),
+            email,
+            request.phone() != null ? request.phone().trim() : null,
             hashedPassword,
             Customer.Role.CLIENT
         );
 
         customer = customerRepository.save(customer);
 
-        // Générer le token JWT
         String token = jwtService.generateToken(
             customer.getId(),
             customer.getEmail(),
@@ -58,20 +54,16 @@ public class AuthService {
         return AuthResponse.from(customer, token);
     }
 
-    /**
-     * Connexion d'un client
-     */
+    @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        // Trouver le client par email
-        Customer customer = customerRepository.findByEmail(request.email())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+        String email = normalize(request.email());
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new AccountNotFoundException("Aucun compte associé à cette adresse email"));
 
-        // Vérifier le mot de passe
         if (!passwordEncoder.matches(request.password(), customer.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+            throw new InvalidCredentialsException("Mot de passe incorrect");
         }
 
-        // Générer le token JWT
         String token = jwtService.generateToken(
             customer.getId(),
             customer.getEmail(),
@@ -81,25 +73,32 @@ public class AuthService {
         return AuthResponse.from(customer, token);
     }
 
-    /**
-     * Récupérer le profil d'un client par ID
-     */
+    @Transactional(readOnly = true)
     public Customer getProfile(Long customerId) {
         return customerRepository.findById(customerId)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new AccountNotFoundException("Customer not found"));
     }
 
-    /**
-     * Vérifier un token JWT
-     */
+    public Customer updateProfile(Long customerId, String firstName, String lastName, String phone) {
+        Customer customer = getProfile(customerId);
+        customer.update(
+            firstName != null && !firstName.isBlank() ? firstName.trim() : customer.getFirstName(),
+            lastName != null && !lastName.isBlank() ? lastName.trim() : customer.getLastName(),
+            customer.getEmail(),
+            phone != null ? phone.trim() : customer.getPhone()
+        );
+        return customerRepository.save(customer);
+    }
+
     public boolean validateToken(String token) {
         return jwtService.validateToken(token);
     }
 
-    /**
-     * Extraire l'ID utilisateur du token
-     */
     public Long extractUserId(String token) {
         return jwtService.extractUserId(token);
+    }
+
+    private String normalize(String email) {
+        return email.trim().toLowerCase();
     }
 }

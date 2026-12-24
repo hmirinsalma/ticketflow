@@ -18,12 +18,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerServiceTest {
 
     @Mock
     CustomerRepo repo;
+
+    @Mock
+    PasswordEncoder passwordEncoder;
 
     @InjectMocks
     CustomerService service;
@@ -34,6 +38,7 @@ class CustomerServiceTest {
     @Test
     void createNormalizesEmailAndSaves() {
         when(repo.existsByEmail("john@example.com")).thenReturn(false);
+        when(passwordEncoder.encode(any(CharSequence.class))).thenReturn("hashed-password");
         when(repo.save(any(Customer.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Customer saved = service.create(request);

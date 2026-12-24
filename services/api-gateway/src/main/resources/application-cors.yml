@@ -1,0 +1,39 @@
+# Configuration CORS pour API Gateway
+# Active avec: --spring.profiles.active=cors
+
+spring:
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            # Origines autorisées
+            allowedOrigins:
+              - "http://localhost:4200"        # Angular dev
+              - "http://localhost:8080"        # Gateway local
+              - "https://ticketflow.ma"        # Production (à adapter)
+            
+            # Méthodes HTTP autorisées
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            
+            # Headers autorisés
+            allowedHeaders:
+              - "*"
+            
+            # Headers exposés au client
+            exposedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Total-Count
+            
+            # Autoriser credentials (cookies, auth headers)
+            allowCredentials: true
+            
+            # Cache de la config CORS (1 heure)
+            maxAge: 3600
