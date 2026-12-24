@@ -5,6 +5,7 @@ package com.ticketflow.paymentservice.entities;
  */
 public enum PaymentMethod {
     CARD,           // Carte bancaire
+    CREDIT_CARD,    // Carte bancaire (ancien nom, compatibilité)
     PAYPAL,         // PayPal
     BANK_TRANSFER,  // Virement bancaire
     MOBILE_MONEY,   // Mobile money (Orange Money, etc.)
