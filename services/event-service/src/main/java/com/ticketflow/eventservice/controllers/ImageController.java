@@ -1,6 +1,5 @@
 package com.ticketflow.eventservice.controllers;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -26,12 +25,8 @@ public class ImageController {
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
     private final Path uploadDir;
-    private final String publicBaseUrl;
 
-    public ImageController(@Value("${app.public-base-url:http://localhost:8080}") String publicBaseUrl) {
-        this.publicBaseUrl = publicBaseUrl.endsWith("/")
-                ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1)
-                : publicBaseUrl;
+    public ImageController() {
         String projectRoot = System.getProperty("user.dir");
         this.uploadDir = Paths.get(projectRoot, "uploads", "events").toAbsolutePath().normalize();
         try {
