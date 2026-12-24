@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: api-gateway
@@ -6,3 +9,68 @@ spring:
   cloud:
     config:
       label: main
+    gateway:
+      routes:
+        # Event Service - URI DIRECT TEMPORAIRE
+        - id: event-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/events/**,/api/events/**,/api/v1/images/**
+        
+        # Customer Service (Auth) - URI DIRECT TEMPORAIRE
+        - id: customer-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/customers/**,/api/customers/**
+        
+        # Booking Service - URI DIRECT TEMPORAIRE
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/v1/bookings/**,/api/bookings/**
+        
+        # Payment Service - URI DIRECT TEMPORAIRE
+        - id: payment-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/v1/payments/**,/api/payments/**
+        
+        # Ticket Service - URI DIRECT TEMPORAIRE
+        - id: ticket-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/v1/tickets/**,/api/tickets/**
+      
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:4200"
+              - "http://127.0.0.1:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,gateway-routes
+  endpoint:
+    gateway:
+      enabled: true
