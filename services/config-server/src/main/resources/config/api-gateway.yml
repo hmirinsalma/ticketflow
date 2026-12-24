@@ -29,18 +29,5 @@ spring:
           uri: lb://notification-service
           predicates:
             - Path=/api/notifications/**,/api/v1/notifications/**
-      globalcors:
-        corsConfigurations:
-          '[/**]':
-            allowedOrigins:
-              - "http://localhost:4200"
-              - "http://127.0.0.1:4200"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - PATCH
-              - DELETE
-              - OPTIONS
-            allowedHeaders: "*"
-            allowCredentials: true
+
+# CORS géré par CorsConfig.java dans le Gateway - NE PAS définir ici
