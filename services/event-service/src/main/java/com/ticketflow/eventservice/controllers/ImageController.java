@@ -65,7 +65,8 @@ public class ImageController {
             }
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
-            String imageUrl = publicBaseUrl + "/api/v1/images/" + filename;
+            // Retourner une URL relative pour que le proxy frontend fonctionne
+            String imageUrl = "/api/v1/images/" + filename;
             return ResponseEntity.ok(Map.of("imageUrl", imageUrl, "filename", filename));
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file", e);
